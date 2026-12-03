@@ -2,27 +2,6 @@
 using namespace std;
 
 #define int long long
-int n;
-vector<int> A, B;
-
-int dp[200005];
-int rec(int i) {
-  if (i >= n) return 0;
-  if (dp[i] !=  -1) return dp[i];
-  int ans = -1e18;
- 
- // dp[i] = max ans who is present in i and can chose
- // why - rec(i+1) ?? if we skip = other gets the decision making power will maximise his ans
- // so if he makes +ve the same -ve I will get
-  ans = max({ans, A[i] - B[i] + rec(i + 1), -rec(i + 1)});
-  return dp[i] = ans;
-}
-
-void reset(int N) {
-  for (int i = 0; i <= N; ++i) {
-    dp[i] = -1;
-  }
-}
 
 signed main() {
     ios::sync_with_stdio(false);
@@ -31,30 +10,56 @@ signed main() {
     int tc;
     cin >> tc;
     while (tc--) {
-      cin >> n;
-      vector<int> a(n), b(n);
+      int n, k, ans = 0;
+      cin >> n >> k;
+      vector<int> a(n);
       for (int i = 0; i < n; ++i) {
         cin >> a[i];
       }
-      for (int i = 0; i < n; ++i) {
-        cin >> b[i];
+        
+      sort(a.begin(), a.end());
+
+      for (int duel = 2; duel <= n; duel *= 2) {
+
+        int maxWinCount = 0;
+
+        int total = 0;
+        int chosen = duel;
+        int half = chosen / 2;
+
+        vector<int> match;
+        for (int i = 0, j = n - 1; i < half; ++i, --j) {
+          match.push_back(a[i]);
+          match.push_back(a[j]);
+        }
+
+        sort(match.rbegin(), match.rend());
+
+        vector<int> pref(n + 2);
+        for (int i = 0; i < match.size(); ++i) {
+          pref[i + 1] = pref[i] + match[i];
+        }
+
+        
+        int i = match.size();
+        while (i > 1) {
+          int r = i, l = i - half + 1;
+          int sum = pref[r] - pref[l - 1];
+          //cout << l << ' ' << r << ' ' << sum << ' ' << maxWinCount << endl;
+          total += sum * maxWinCount++; // win
+          total -= sum; // lose
+
+          i -= half;
+          half /= 2;
+        }
+        total += pref[1] * maxWinCount;
+
+        total -= k * (chosen - 1);
+        ans = max(ans, total);
       }
 
-      A = a, B = b;
+      cout << ans << endl;
 
-      reset(n);
-
-      int ans = rec(0);
-
-      // cout << ans << endl;
-
-      if (ans > 0) {
-        cout << "Sunny\n";
-      } else if (ans == 0) {
-        cout << "Draw\n";
-      } else {
-        cout << "Aubrey\n";
-      }
     }
 
     return 0;
